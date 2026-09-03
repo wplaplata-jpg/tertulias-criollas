@@ -230,8 +230,8 @@ export default function ReservationPage() {
               Participación
             </h2>
             <ul className="mt-5 space-y-3 text-sm leading-7 text-stone-300 sm:text-base">
-              <li>Experiencia completa: USD 270 por persona.</li>
-              <li>Residentes en Argentina: 30 % de descuento.</li>
+              <li>Experiencia completa: USD 310 por persona.</li>
+              <li>Residentes en Argentina: 40 % de descuento.</li>
               <li>Transporte opcional: USD 38 por persona.</li>
               <li>
                 Para confirmar la reserva se solicita el pago total del valor
