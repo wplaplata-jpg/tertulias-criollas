@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { EventDate } from "@/components/event-date";
 
 const MAX_CAPACITY = 25;
 
@@ -218,7 +219,7 @@ export default function ReservationPage() {
               Próxima velada
             </p>
             <p className="mt-4 text-sm leading-7 text-stone-300 sm:text-base">
-              Sábado 31 de octubre · 18:00 hs
+              <EventDate variant="reservation" />
             </p>
             <p className="mt-2 text-xs uppercase tracking-[0.18em] text-stone-500 sm:text-sm">
               Duración aproximada: 2 h 30 min

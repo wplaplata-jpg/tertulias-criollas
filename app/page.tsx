@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { GardenPhotoCarousel } from "@/components/garden-photo-carousel";
 import { MusicPillarCard } from "@/components/music-pillar-card";
 import { ImageSequencePillarCard } from "@/components/image-sequence-pillar-card";
+import { EventDate } from "@/components/event-date";
 import { siteContent } from "@/lib/site";
 import Link from "next/link";
 import localFont from "next/font/local";
@@ -170,7 +171,7 @@ export default function HomePage() {
             <div className="mt-5 flex flex-col items-center justify-center gap-2 text-sm leading-7 text-stone-300 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:text-base">
               <span>Últimos sábados de cada mes</span>
               <span className="hidden text-[#e5d2a3]/45 sm:inline">·</span>
-              <span>Próxima fecha: sábado 31 de octubre</span>
+              <EventDate variant="home" />
               <span className="hidden text-[#e5d2a3]/45 sm:inline">·</span>
               <span>Inicio: 18:00 hs</span>
               <span className="hidden text-[#e5d2a3]/45 sm:inline">·</span>

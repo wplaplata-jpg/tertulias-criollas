@@ -1,12 +1,14 @@
 import { Resend } from "resend";
 
+import { formatEventDateLabel } from "@/lib/event-date";
+import { getEventDate } from "@/lib/event-settings";
+
 const WHATSAPP_NUMBER = "+54 9 221 501 0965";
 const WHATSAPP_URL = "https://wa.me/5492215010965";
 const LOGO_URL = "https://www.tertuliascriollas.com/logo.svg";
 const FOOTER_EMAIL = "contacto@tertuliascriollas.com";
 const WEBSITE_URL = "https://tertuliascriollas.com";
 const WEBSITE_LABEL = "tertuliascriollas.com";
-const NEXT_EVENT_DATE_LABEL = "sábado 31 de octubre";
 
 export type ReservationEmailPayload = {
   id: string;
@@ -84,7 +86,10 @@ function buildEmailLayout(title: string, content: string) {
 </html>`;
 }
 
-function buildUserReservationEmailHtml(reservation: ReservationEmailPayload) {
+function buildUserReservationEmailHtml(
+  reservation: ReservationEmailPayload,
+  eventDateLabel: string
+) {
   return buildEmailLayout(
     "Hemos recibido tu solicitud",
     [
@@ -106,7 +111,7 @@ function buildUserReservationEmailHtml(reservation: ReservationEmailPayload) {
       `<p style="margin:0 0 20px;color:#2f3437;">${whatsappNumberLink()}</p>`,
       sectionTitle("Información del encuentro:"),
       list([
-        `Fecha: ${NEXT_EVENT_DATE_LABEL}.`,
+        `Fecha: ${eventDateLabel}.`,
         "Inicio: 18:00 hs.",
         "Duración aproximada: 2 horas y 30 minutos."
       ]),
@@ -122,7 +127,8 @@ function buildUserReservationEmailHtml(reservation: ReservationEmailPayload) {
 }
 
 function buildPaymentConfirmationEmailHtml(
-  reservation: ReservationEmailPayload
+  reservation: ReservationEmailPayload,
+  eventDateLabel: string
 ) {
   const reservationCode = reservation.publicCode ?? "Sin asignar";
 
@@ -136,7 +142,7 @@ function buildPaymentConfirmationEmailHtml(
       `<p style="margin:0 0 20px;color:#17345c;font-size:20px;font-weight:700;letter-spacing:0.04em;">${escapeHtml(reservationCode)}</p>`,
       sectionTitle("Información del encuentro:"),
       list([
-        `Fecha: ${NEXT_EVENT_DATE_LABEL}.`,
+        `Fecha: ${eventDateLabel}.`,
         "Inicio: 18:00 hs.",
         "Duración aproximada: 2 horas y 30 minutos."
       ]),
@@ -155,7 +161,10 @@ function buildPaymentConfirmationEmailHtml(
   );
 }
 
-function buildUserReservationEmailText(reservation: ReservationEmailPayload) {
+function buildUserReservationEmailText(
+  reservation: ReservationEmailPayload,
+  eventDateLabel: string
+) {
   return `Hola, ${reservation.nombreApellido}:
 
 Muchas gracias por tu interés en participar de una nueva edición de Tertulias Criollas.
@@ -173,7 +182,7 @@ WhatsApp:
 +54 9 221 501 0965
 
 Información del encuentro:
-- Fecha: ${NEXT_EVENT_DATE_LABEL}.
+- Fecha: ${eventDateLabel}.
 - Inicio: 18:00 hs.
 - Duración aproximada: 2 horas y 30 minutos.
 
@@ -191,7 +200,8 @@ www.tertuliascriollas.com`;
 }
 
 function buildPaymentConfirmationEmailText(
-  reservation: ReservationEmailPayload
+  reservation: ReservationEmailPayload,
+  eventDateLabel: string
 ) {
   const reservationCode = reservation.publicCode ?? "Sin asignar";
 
@@ -205,7 +215,7 @@ Código de reserva:
 ${reservationCode}
 
 Información del encuentro:
-- Fecha: ${NEXT_EVENT_DATE_LABEL}.
+- Fecha: ${eventDateLabel}.
 - Inicio: 18:00 hs.
 - Duración aproximada: 2 horas y 30 minutos.
 
@@ -289,7 +299,8 @@ function buildAdminEmailText(reservation: ReservationEmailPayload) {
 }
 
 function buildAdminPaymentApprovedEmailText(
-  reservation: ReservationEmailPayload
+  reservation: ReservationEmailPayload,
+  eventDateLabel: string
 ) {
   const reservationCode = reservation.publicCode ?? reservation.id;
 
@@ -306,7 +317,7 @@ function buildAdminPaymentApprovedEmailText(
     "",
     "Datos del pago",
     "",
-    `Fecha de la tertulia: ${NEXT_EVENT_DATE_LABEL}`,
+    `Fecha de la tertulia: ${eventDateLabel}`,
     "Importe pagado: No especificado",
     `ID de reserva: ${reservationCode}`,
     "ID de pago: No disponible",
@@ -315,7 +326,8 @@ function buildAdminPaymentApprovedEmailText(
 }
 
 function buildAdminPaymentApprovedEmailHtml(
-  reservation: ReservationEmailPayload
+  reservation: ReservationEmailPayload,
+  eventDateLabel: string
 ) {
   const reservationCode = reservation.publicCode ?? reservation.id;
 
@@ -332,7 +344,7 @@ function buildAdminPaymentApprovedEmailHtml(
       ]),
       sectionTitle("Datos del pago"),
       list([
-        `Fecha de la tertulia: ${NEXT_EVENT_DATE_LABEL}`,
+        `Fecha de la tertulia: ${eventDateLabel}`,
         "Importe pagado: No especificado",
         `ID de reserva: ${reservationCode}`,
         "ID de pago: No disponible",
@@ -347,7 +359,11 @@ export async function sendReservationEmails(
 ) {
   const { apiKey, adminEmail, fromEmail } = getEmailConfig();
   const resend = new Resend(apiKey);
-  const userEmailText = buildUserReservationEmailText(reservation);
+  const eventDateLabel = formatEventDateLabel(await getEventDate());
+  const userEmailText = buildUserReservationEmailText(
+    reservation,
+    eventDateLabel
+  );
 
   const [adminEmailResult, userEmailResult] = await Promise.all([
     resend.emails.send({
@@ -362,7 +378,7 @@ export async function sendReservationEmails(
       to: reservation.email,
       subject: "Hemos recibido tu solicitud | Tertulias Criollas",
       text: userEmailText,
-      html: buildUserReservationEmailHtml(reservation)
+      html: buildUserReservationEmailHtml(reservation, eventDateLabel)
     })
   ]);
 
@@ -381,14 +397,18 @@ export async function sendPaymentConfirmationEmail(
 ) {
   const { apiKey, fromEmail } = getResendConfig();
   const resend = new Resend(apiKey);
-  const confirmationEmailText = buildPaymentConfirmationEmailText(reservation);
+  const eventDateLabel = formatEventDateLabel(await getEventDate());
+  const confirmationEmailText = buildPaymentConfirmationEmailText(
+    reservation,
+    eventDateLabel
+  );
 
   const confirmationEmailResult = await resend.emails.send({
     from: fromEmail,
     to: reservation.email,
     subject: "Tu reserva ha sido confirmada | Tertulias Criollas",
     text: confirmationEmailText,
-    html: buildPaymentConfirmationEmailHtml(reservation)
+    html: buildPaymentConfirmationEmailHtml(reservation, eventDateLabel)
   });
 
   if (confirmationEmailResult.error) {
@@ -401,14 +421,15 @@ export async function sendAdminPaymentApprovedEmail(
 ) {
   const { apiKey, adminEmail, fromEmail } = getEmailConfig();
   const resend = new Resend(apiKey);
+  const eventDateLabel = formatEventDateLabel(await getEventDate());
 
   const adminEmailResult = await resend.emails.send({
     from: fromEmail,
     to: adminEmail,
     replyTo: reservation.email,
     subject: `Pago aprobado - ${reservation.nombreApellido}`,
-    text: buildAdminPaymentApprovedEmailText(reservation),
-    html: buildAdminPaymentApprovedEmailHtml(reservation)
+    text: buildAdminPaymentApprovedEmailText(reservation, eventDateLabel),
+    html: buildAdminPaymentApprovedEmailHtml(reservation, eventDateLabel)
   });
 
   if (adminEmailResult.error) {
