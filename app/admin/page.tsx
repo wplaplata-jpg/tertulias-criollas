@@ -2,8 +2,6 @@
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
-import { DEFAULT_EVENT_DATE } from "@/lib/event-date";
-
 type ReservationStatus = "PENDING" | "CONTACTED" | "CONFIRMED" | "CANCELLED";
 
 type AdminReservation = {
@@ -31,12 +29,6 @@ type AdminStats = {
 type AdminReservationsResponse = {
   reservations: AdminReservation[];
   stats: AdminStats;
-};
-
-type EventSettingsResponse = {
-  success?: boolean;
-  eventDate?: string;
-  message?: string;
 };
 
 type FilterStatus = "ALL" | "PENDING" | "CONFIRMED" | "CANCELLED";
@@ -318,8 +310,6 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [reservations, setReservations] = useState<AdminReservation[]>([]);
-  const [eventDate, setEventDate] = useState(DEFAULT_EVENT_DATE);
-  const [isSavingEventDate, setIsSavingEventDate] = useState(false);
   const [stats, setStats] = useState<AdminStats>(emptyStats);
   const [isLoading, setIsLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState("");
@@ -370,27 +360,6 @@ export default function AdminPage() {
     }
   }
 
-  async function fetchEventSettings() {
-    try {
-      const response = await fetch("/api/admin/event-settings", {
-        cache: "no-store"
-      });
-
-      if (response.status === 401) {
-        setIsAuthenticated(false);
-        return;
-      }
-
-      const data = (await response.json()) as EventSettingsResponse;
-
-      if (response.ok && data.eventDate) {
-        setEventDate(data.eventDate);
-      }
-    } catch {
-      setErrorMessage("No se pudo cargar la fecha de la próxima Tertulia.");
-    }
-  }
-
   useEffect(() => {
     async function checkSession() {
       try {
@@ -402,7 +371,7 @@ export default function AdminPage() {
         setIsAuthenticated(data.authenticated === true);
 
         if (data.authenticated === true) {
-          await Promise.all([fetchReservations(), fetchEventSettings()]);
+          await fetchReservations();
         }
       } finally {
         setIsCheckingSession(false);
@@ -431,7 +400,7 @@ export default function AdminPage() {
 
     setPassword("");
     setIsAuthenticated(true);
-    await Promise.all([fetchReservations(), fetchEventSettings()]);
+    await fetchReservations();
   }
 
   async function handleLogout() {
@@ -441,39 +410,6 @@ export default function AdminPage() {
     setIsAuthenticated(false);
     setReservations([]);
     setSelectedReservation(null);
-  }
-
-  async function handleEventDateSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsSavingEventDate(true);
-    setActionMessage("");
-    setErrorMessage("");
-
-    try {
-      const response = await fetch("/api/admin/event-settings", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ eventDate })
-      });
-      const data = (await response.json()) as EventSettingsResponse;
-
-      if (!response.ok || data.success !== true || !data.eventDate) {
-        throw new Error(data.message || "No se pudo actualizar la fecha.");
-      }
-
-      setEventDate(data.eventDate);
-      setActionMessage("Fecha de la próxima Tertulia actualizada.");
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "No se pudo actualizar la fecha."
-      );
-    } finally {
-      setIsSavingEventDate(false);
-    }
   }
 
   async function runReservationAction(
@@ -644,35 +580,6 @@ export default function AdminPage() {
             </button>
           </div>
         </header>
-
-        <form
-          onSubmit={handleEventDateSubmit}
-          className="mt-8 flex flex-col gap-5 rounded-[1.5rem] border border-[#d8c39a]/20 bg-white/[0.035] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.22)] sm:flex-row sm:items-end sm:justify-between sm:p-6"
-        >
-          <div className="w-full sm:max-w-sm">
-            <label
-              htmlFor="eventDate"
-              className="text-xs uppercase tracking-[0.24em] text-[#d8c39a]/80"
-            >
-              Fecha de la próxima Tertulia
-            </label>
-            <input
-              id="eventDate"
-              type="date"
-              required
-              value={eventDate}
-              onChange={(event) => setEventDate(event.target.value)}
-              className="mt-3 min-h-12 w-full rounded-2xl border border-white/10 bg-black/35 px-4 text-base text-stone-100 outline-none transition [color-scheme:dark] focus:border-[#d8c39a]/45"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={isSavingEventDate}
-            className="min-h-12 w-full rounded-full border border-[#d8c39a]/40 bg-[#d8c39a]/15 px-6 font-[var(--font-heading)] text-xs font-semibold uppercase tracking-[0.18em] text-[#ead8ad] transition hover:bg-[#d8c39a]/25 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-          >
-            {isSavingEventDate ? "Guardando..." : "Guardar fecha"}
-          </button>
-        </form>
 
         <section className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[

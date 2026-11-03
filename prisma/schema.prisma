@@ -26,12 +26,6 @@ model Reservation {
   @@index([createdAt])
 }
 
-model EventSettings {
-  id        String   @id
-  eventDate DateTime
-  updatedAt DateTime @updatedAt
-}
-
 enum ReservationStatus {
   PENDING
   CONTACTED

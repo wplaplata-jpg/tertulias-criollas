@@ -70,14 +70,19 @@ const translations: Record<string, string> = {
   "Próximo evento": "Next event",
   "Próxima velada": "Next evening",
   "Próximas veladas": "Upcoming evenings",
+  "Próxima velada · Sábado 28 de noviembre · 18:00 hs":
+    "Next evening · Saturday, November 28 · 6:00 PM",
   "Duración 2 h 30 min": "Duration 2 h 30 min",
   "Últimos sábados de cada mes": "Last Saturdays of each month",
+  "Próxima fecha: sábado 28 de noviembre":
+    "Next date: Saturday, November 28",
   "Inicio: 18:00 hs": "Start: 6:00 PM",
   "Duración aproximada: 2 horas y 30 minutos":
     "Approximate duration: 2 hours and 30 minutes",
   "Ver entradas": "View tickets",
   "Una nueva edición de Tertulias Criollas está en preparación.":
     "A new edition of Tertulias Criollas is being prepared.",
+  "Sábado 28 de noviembre · 18:00 hs": "Saturday, November 28 · 6:00 PM",
   "Duración aproximada: 2 h 30 min":
     "Approximate duration: 2 h 30 min",
   "Reservar entrada →": "Reserve ticket →",
@@ -239,18 +244,6 @@ function applyAttributeTranslation(
 
 function translatePage(language: Language) {
   document.documentElement.lang = language;
-
-  document
-    .querySelectorAll<HTMLElement>("[data-event-date-es][data-event-date-en]")
-    .forEach((element) => {
-      const translatedText = element.getAttribute(
-        language === "en" ? "data-event-date-en" : "data-event-date-es"
-      );
-
-      if (translatedText && element.textContent !== translatedText) {
-        element.textContent = translatedText;
-      }
-    });
 
   document
     .querySelectorAll<HTMLElement>(
